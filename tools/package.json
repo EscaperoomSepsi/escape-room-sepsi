@@ -1,0 +1,10 @@
+{
+  "name": "escape-room-sepsi-tools",
+  "private": true,
+  "description": "Strumenti di costruzione di Escape Room Sepsi",
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.0.0",
+    "@fontsource/ibm-plex-sans": "^5.0.0",
+    "acorn": "^8.0.0"
+  }
+}

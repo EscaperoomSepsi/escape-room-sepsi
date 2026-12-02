@@ -1,0 +1,22 @@
+// Costruisce la versione inglese (build/en/index.html) dalla tabella src/en/map.json.
+const acorn=require('acorn'),fs=require('fs'),path=require('path'),ROOT=path.join(__dirname,'..');
+let html=fs.readFileSync(path.join(ROOT,'src','index.html'),'utf8');
+const k=html.indexOf('(function(){\n"use strict"'),e=html.indexOf('</script>',k);let src=html.slice(k,e);
+const map=new Map(Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT,'src','en','map.json'),'utf8'))));const n=map.size;
+const ast=acorn.parse(src,{ecmaVersion:2020});const reps=[];
+(function walk(nd,p,key){if(!nd||typeof nd.type!=='string')return;
+  if(nd.type==='Literal'&&typeof nd.value==='string'&&!(p&&p.type==='Property'&&key==='key')&&map.has(nd.value))reps.push([nd.start,nd.end,JSON.stringify(map.get(nd.value))]);
+  for(const q in nd){const c=nd[q];if(Array.isArray(c))c.forEach(x=>x&&typeof x.type==='string'&&walk(x,nd,q));else if(c&&typeof c.type==='string')walk(c,nd,q)}})(ast,null,null);
+reps.sort((a,b)=>b[0]-a[0]);for(const r of reps)src=src.slice(0,r[0])+r[2]+src.slice(r[1]);
+const one=(a,b,cnt)=>{const c=src.split(a).length-1;if(c!==(cnt||1))throw new Error('atteso '+(cnt||1)+' trovato '+c+': '+a);src=src.split(a).join(b)};
+one("/FC (\\d+)/","/HR (\\d+)/",2);one("/PA (\\d+\\/\\d+)/","/BP (\\d+\\/\\d+)/");one("/FR (\\d+)/","/RR (\\d+)/");one("/T (\\d+,\\d)/","/T (\\d+\\.\\d)/");
+one(".toFixed(1).replace('.',',')",".toFixed(1)",2);
+acorn.parse(src,{ecmaVersion:2020});
+html=html.slice(0,k)+src+html.slice(e);
+const h1=(a,b)=>{if(html.split(a).length-1!==1)throw new Error('html: '+a);html=html.replace(a,b)};
+h1('<html lang="it">','<html lang="en">');h1('<title>Escape Room Sepsi</title>','<title>Sepsis Escape Room</title>');
+h1('<span class="lab">Tempo</span><div class="clock" id="clock" aria-label="Tempo rimasto">','<span class="lab">Time</span><div class="clock" id="clock" aria-label="Time left">');
+h1('<span>Stabilità del paziente</span>','<span>Patient stability</span>');h1('id="pauseBtn" type="button">Pausa</button>','id="pauseBtn" type="button">Pause</button>');
+h1('<div class="dots-lab" id="dotsLab">Turni</div>\n    <div class="dots" id="dots" aria-label="Turni"></div>','<div class="dots-lab" id="dotsLab">Shifts</div>\n    <div class="dots" id="dots" aria-label="Shifts"></div>');
+fs.mkdirSync(path.join(ROOT,'build','en'),{recursive:true});fs.writeFileSync(path.join(ROOT,'build','en','index.html'),html);
+console.log('traduzioni',n,'sostituzioni',reps.length,'dimensione',html.length);
