@@ -1,0 +1,6 @@
+tools/node_modules/
+build/
+server-esempio/risultati.jsonl
+__pycache__/
+*.pyc
+.DS_Store
