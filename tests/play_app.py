@@ -133,7 +133,7 @@ async def full(b):
 async def look(b):
     ctx=await b.new_context(viewport={"width":400,"height":1700});pg=await ctx.new_page()
     errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
-    await pg.goto(BASE);await pg.click("#freeBtn");await pg.wait_for_timeout(600)
+    await pg.goto(BASE);await pg.click('text=Iniziamo a giocare');await pg.wait_for_timeout(600)
     await pg.click(".tabs button >> nth=4");await pg.click(".zones button >> nth=4");await pg.click("#pr_franca button[data-k='0']");await pg.click("#pr_ada button[data-k='1']");await pg.wait_for_timeout(500)
     await pg.screenshot(path=OUT+"r1.png");print("look errs",errs);await ctx.close()
 async def main():

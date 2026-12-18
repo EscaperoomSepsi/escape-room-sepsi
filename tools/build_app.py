@@ -79,6 +79,8 @@ def transform(src, lang, up):
     s = s[:k] + '<script src="%sconfig.js"></script>\n' % up + s[k:]
     # 4) funzionamento senza rete dopo la prima apertura
     sw = ("<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',function(){"
+          "var t0=Date.now(),had=!!navigator.serviceWorker.controller;"
+          "navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!window.ERS_IN_GAME&&!window.ERS_RL&&Date.now()-t0<60000){window.ERS_RL=1;location.reload()}});"
           "navigator.serviceWorker.register('%ssw.js').catch(function(){})})}</script>\n</body>") % up
     i = s.rfind('</body>')
     assert i > 0

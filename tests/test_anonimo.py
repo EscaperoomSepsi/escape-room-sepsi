@@ -37,7 +37,7 @@ async def nuova(b, blocca=False):
 
 
 async def gioca_e_chiudi(pg, sigla=None, libera=False, pausa=False):
-    await pg.click('#freeBtn' if libera else 'text=Iniziamo a giocare')
+    await pg.click('text=Iniziamo a giocare')
     await pg.wait_for_timeout(600)
     alias = await pg.evaluate('ERS_TEST.S().alias')
     if pausa:
@@ -67,7 +67,7 @@ async def main():
         esito('Risultati anonimi inviati' in msg, 'fine partita: messaggio di invio anonimo')
         esito(await pg.evaluate("localStorage.getItem('ers_results')") in (None, '[]'), 'nessuna copia dei risultati sul dispositivo')
         esito(await pg.evaluate("JSON.parse(localStorage.getItem('ers_fatte'))['-']") == 1, 'il dispositivo ricorda solo quante partite ha inviato')
-        esito(await pg.locator('text=Copia la riga per il docente').count() == 0, 'nessun pulsante per copiare la riga')
+        esito(await pg.locator('text=Copia la riga dei risultati').count() == 0, 'nessun pulsante per copiare la riga')
         R = server_rows()
         r = R[0] if R else {}
         esito(len(R) == 1, 'una riga sul server')
@@ -82,12 +82,9 @@ async def main():
         R = server_rows()
         esito(len(R) == 2 and sorted(x.get('ripetuta') for x in R) == ['no', 'si'], 'seconda partita segnata come ripetuta')
 
-        # partita senza invio
+        # un solo pulsante di avvio
         await pg.goto(BASE + '?prova=1'); await pg.wait_for_timeout(600)
-        await gioca_e_chiudi(pg, libera=True)
-        msg = await pg.inner_text('.note.hint >> nth=-1')
-        esito(len(server_rows()) == 2 and 'senza invio' in msg.lower(), 'partita senza invio: nulla al server, nulla salvato')
-        esito(await pg.evaluate("localStorage.getItem('ers_results')") in (None, '[]'), 'nessuna copia neanche della partita senza invio')
+        esito(await pg.locator('#freeBtn').count() == 0 and await pg.locator('text=senza inviare').count() == 0, 'un solo pulsante di avvio: niente partita senza invio')
 
         # campi vietati mandati a mano: il server li scarta
         req = urllib.request.Request(EP, data=json.dumps({'id': 'gmano0001', 'nome': 'Mario Rossi', 'squadra': 'X', 'data_ora': '2026-12-18T10:11:12Z'}).encode(), headers={'Content-Type': 'text/plain'})

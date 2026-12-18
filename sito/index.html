@@ -1463,11 +1463,10 @@ function start(){
     sel.value=old;if(!sel.value||sel.value!==old)sel.value='non indicata'};
   c.appendChild(el('p','note hint','<b>Partecipazione anonima.</b> '+'L\'app non chiede nomi: a ogni partita estrae un nome di squadra a caso, che resta su questo schermo. A fine partita invia solo punteggi, tempi ed errori, senza nome né orario, per statistiche anonime. Poi su questo dispositivo non resta copia.'));
   var cmsg=el('p','note ko');cmsg.hidden=true;cmsg.id='codeMsg';cmsg.setAttribute('aria-live','polite');c.appendChild(cmsg);
-  var go=function(sigla,free){var pr=$('prof').value,n=parseInt($('ncomp').value,10),modo=$('modo').value;reset();S.alias=aliasNew();S.modo=modo;S.corso=free?'prova libera':sigla;S.prof=pr;S.n=modo==='singolo'?1:((n>0&&n<=30)?n:'');hud.hidden=false;enter()};
+  var go=function(sigla,free){window.ERS_IN_GAME=true;var pr=$('prof').value,n=parseInt($('ncomp').value,10),modo=$('modo').value;reset();S.alias=aliasNew();S.modo=modo;S.corso=free?'prova libera':sigla;S.prof=pr;S.n=modo==='singolo'?1:((n>0&&n<=30)?n:'');hud.hidden=false;enter()};
   var b=el('button','primary','Iniziamo a giocare');b.type='button';
   b.onclick=function(){go('',false)};
   c.appendChild(b);
-  var fr=el('button',null,'Gioca senza inviare i risultati');fr.type='button';fr.id='freeBtn';fr.onclick=function(){go('',true)};c.appendChild(fr);
   var ar=el('button','ghost','Archivio e cruscotto (supervisore)');ar.type='button';ar.onclick=archive;c.appendChild(ar);
   c.appendChild(el('div','credits','Gioco ideato e realizzato dalla <b>Dott.ssa Lilia Andriani</b><br><span class="muted">Specialista in Microbiologia e Virologia · Referente articolazione Chiavenna<br>Presidio di Chiavenna – S.C. Laboratorio – Dipartimento dei Servizi Diagnostici<br>Azienda Socio Sanitaria Territoriale (ASST) Valtellina e Alto Lario<br>via Cereria 4, 23022 Chiavenna (SO)</span><br>Collaboratrice: <b>Giulia Nogara</b><br><span class="muted">Dirigente Biologo in Patologia Clinica – Responsabile Settore Biochimica Clinica, Ematologia e Coagulazione<br>Italia Hospital S.p.A. – Ospedale Generale di Zona Moriggia-Pelascini<br>Laboratorio Analisi Chimico Cliniche, Microbiologia e Sezione Trasfusionale – Ospedale classificato religioso convenzionato con Regione Lombardia, Gravedona ed Uniti (CO)</span><br>Consulente medico per la docenza: <b>Dr. Riccardo Lucis</b><br><span class="muted">Dipartimento di Assistenza Distrettuale – Area Isontina, Distretto Alto Isontino (Gorizia–Cormons), Azienda Sanitaria Universitaria Giuliano Isontina (ASUGI) · Docente a contratto di Microbiologia e Microbiologia clinica, Corso di Laurea in Infermieristica, Università di Udine</span><br><span class="muted">Meccanica di gioco ispirata a Septris (Stanford Medicine). Caso clinico di fantasia.</span><br><span class="muted">© 2026 Lilia Andriani · Licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" rel="license">Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)</a></span>'));
   app.appendChild(c);
@@ -1535,7 +1534,7 @@ var DSTEPS=[
   opts:[['Scrivo ora, interlocutore, paziente e risultato, rileggo a voce e avviso subito il medico',1],['Aspetto il referto scritto, che arriverà',0],['Lo riferisco al cambio turno',0]],
   concl:'<b>Un risultato critico fermo in guardiola è una terapia che non cambia.</b> Quando arrivano identificazione e antibiogramma la linea guida raccomanda di passare a una terapia più mirata: è antimicrobial stewardship.'}
 ];
-function demo(){
+function demo(){window.ERS_IN_GAME=true;
   reset();hud.hidden=true;app.innerHTML='';
   var c=el('section','card'),head=el('div','room-head'),rb=el('div','stack'),tw=el('div'),body=el('div','stack'),nav=el('div','row'),i=0,curKey='giorgio',upd=null,solved={};
   c.appendChild(head);c.appendChild(rb);c.appendChild(tw);c.appendChild(body);c.appendChild(nav);app.appendChild(c);
@@ -1749,6 +1748,6 @@ if(/[?&]prova=1(&|$)/.test(location.search))window.ERS_TEST={S:function(){return
 reset();start();
 })();
 </script>
-<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',function(){var t0=Date.now(),had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!window.ERS_IN_GAME&&!window.ERS_RL&&Date.now()-t0<60000){window.ERS_RL=1;location.reload()}});navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>
