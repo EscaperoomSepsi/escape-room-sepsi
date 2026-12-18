@@ -74,6 +74,10 @@ a{color:var(--accent)}
 .hero label{font-weight:600}
 .hero input[type=text],.hero input[type=number],.hero select{background:var(--surface)}
 .form{display:grid;grid-template-columns:1fr;gap:10px}.form label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.93rem}
+
+.riepilogo{margin:14px 0;padding:12px 14px;border:1px solid #c9d6de;border-radius:10px;background:#f7fafc}.riepilogo h3{margin-top:0}.traguardo{display:grid;grid-template-columns:minmax(0,1fr) 90px 72px;gap:8px;align-items:center;margin:6px 0;font-size:.95rem}.traguardo .ebar{width:90px}.traguardo b{text-align:right;font-family:var(--mono)}.riepilogo .traguardo .ebar i{background:#0b5f8a}.riepilogo .traguardi{list-style:none;padding-left:0}.traguardi li.si span{color:#1f7a3d;font-weight:700}.traguardi li.no{color:#555}
+.novita{margin:10px 0 14px;padding:10px 14px;border:1px solid #9cc3da;background:#eef6fb;border-radius:8px}.novita h3{margin-top:2px}
+.privacy{margin:12px 0;padding:10px 12px;border:1px solid var(--line,#d5dde3);border-radius:8px}.privacy .check{display:flex;flex-direction:row;align-items:flex-start;gap:10px;font-weight:600}.privacy .check input{width:22px;height:22px;flex:none;margin-top:1px}.privacy details,.privacy a{display:block;margin-top:6px;font-size:.92rem}
 textarea{width:100%;font-family:var(--mono);font-size:.82rem}
 @media (min-width:560px){.form{grid-template-columns:1fr 1fr}}
 .hero button.primary{background:var(--sun);border-color:var(--sun);color:var(--sun-ink);font-size:1.15rem;padding:14px 22px;box-shadow:0 5px 0 #d9a31c}
@@ -313,8 +317,8 @@ dialog.help li{margin:4px 0}
 .ebar i{display:block;height:100%;background:var(--alarm)}
 td.code{font-family:var(--mono);font-weight:600;letter-spacing:.04em}
 td.ctl{color:var(--bad);font-weight:600}
-#team{font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase}
-#team::placeholder{text-transform:none;letter-spacing:0;font-family:var(--body)}
+#corso{font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase}
+#corso::placeholder{text-transform:none;letter-spacing:0;font-family:var(--body)}
 @media print{.helpfab{display:none}}
 </style>
 </head>
@@ -535,7 +539,7 @@ function realPerson(T,d,o){
 <script>
 (function(){
 "use strict";
-(function(){var shown=false;function warn(m){if(shown||/ResizeObserver/.test(String(m||'')))return;shown=true;try{var d=document.createElement('div');d.setAttribute('role','alert');d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#fff4e5;border:2px solid #d9482b;border-radius:10px;padding:10px 12px;font:600 14px/1.35 sans-serif;color:#3a2a00;box-shadow:0 4px 16px rgba(0,0,0,.2)';d.appendChild(document.createTextNode('Si è verificato un errore imprevisto. Se il gioco non risponde, ricarica la pagina e riferisci al docente che cosa stavi facendo.'+' '));var b=document.createElement('button');b.type='button';b.textContent='Chiudi';b.style.cssText='margin-left:6px;padding:4px 10px;border-radius:8px;border:1px solid #3a2a00;background:#fff;font:inherit';b.onclick=function(){d.remove()};d.appendChild(b);document.body.appendChild(d)}catch(e){}}window.addEventListener('error',function(e){warn(e&&e.message)});window.addEventListener('unhandledrejection',function(e){warn(e&&e.reason)})})();
+(function(){var shown=false;function warn(m){if(shown||/ResizeObserver/.test(String(m||'')))return;shown=true;try{var d=document.createElement('div');d.setAttribute('role','alert');d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#fff4e5;border:2px solid #d9482b;border-radius:10px;padding:10px 12px;font:600 14px/1.35 sans-serif;color:#3a2a00;box-shadow:0 4px 16px rgba(0,0,0,.2)';d.appendChild(document.createTextNode('Si è verificato un errore imprevisto. Se il gioco non risponde, ricarica la pagina.'+' '));var b=document.createElement('button');b.type='button';b.textContent='Chiudi';b.style.cssText='margin-left:6px;padding:4px 10px;border-radius:8px;border:1px solid #3a2a00;background:#fff;font:inherit';b.onclick=function(){d.remove()};d.appendChild(b);document.body.appendChild(d)}catch(e){}}window.addEventListener('error',function(e){warn(e&&e.message)});window.addEventListener('unhandledrejection',function(e){warn(e&&e.reason)})})();
 var TOTAL_TIME=30*60, ROOM_PTS=[100,60,30];
 var S={};
 var app=document.getElementById('app'), hud=document.getElementById('hud');
@@ -1023,8 +1027,8 @@ function form(box,comps,critMsg){
   comps.forEach(function(c){box.appendChild(c.el)});
   return function(){
     if(comps.some(function(c){return !c.filled()}))return {ok:false,soft:true,msg:'Completa tutte le voci prima di provare.'};
-    var ok=true,crit=false;comps.forEach(function(c){var r=c.check();if(!r.ok)ok=false;if(r.crit)crit=true});
-    return {ok:ok,crit:crit,critMsg:critMsg,msg:'Le voci evidenziate non vanno.'};
+    var ok=true,crit=false,det=[];comps.forEach(function(c){var r=c.check();if(!r.ok)ok=false;if(r.crit)crit=true;var qi=String(c.el.id||((c.el.querySelector&&c.el.querySelector('input,select'))||{}).id||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(qi)det.push([qi,r.ok?1:0])});
+    return {ok:ok,crit:crit,critMsg:critMsg,det:det,msg:'Le voci evidenziate non vanno.'};
   };
 }
 function newsTable(){
@@ -1077,7 +1081,7 @@ var ROOMS=[
   intro:'La moglie di Bruno suona: «Non mi riconosce più». I parametri non sono sul monitor: li rilevi tu sul gemello virtuale. Ogni valore compare nella tabella quando esamini la zona giusta. Poi assegna a ogni parametro il suo punteggio NEWS2.',
   hint:'Torace per la frequenza respiratoria, mano per la saturazione, braccio per pressione e polso, testa per coscienza e temperatura. La confusione di nuova insorgenza vale da sola 3 punti.',
   solution:function(){var p=S.v.b.pts;return 'FR '+p[0]+' · SpO₂ '+p[1]+' · aria 0 · PAS '+p[3]+' · FC '+p[4]+' · coscienza 3 · temperatura '+p[6]+'. Totale '+S.v.tot+'.'},
-  debrief:function(){return '<b>NEWS2 = '+S.v.tot+'.</b><ul><li>Con un totale di 7 o più la scheda NEWS2 prevede una risposta di emergenza.</li><li>Le linee guida Surviving Sepsis Campaign 2026 raccomandano NEWS, NEWS2, MEWS o SIRS al posto del qSOFA come unico strumento di screening nei ricoverati (raccomandazione forte).</li><li>Uno score alto non fa diagnosi: dice che il paziente va visto adesso.</li></ul>'},
+  debrief:function(){return '<b>NEWS2 = '+S.v.tot+'.</b><ul><li>Con un totale di 7 o più la scheda NEWS2 prevede una risposta di emergenza.</li><li>Novità delle linee guida Surviving Sepsis Campaign 2026: nei ricoverati si usano NEWS, NEWS2, MEWS o SIRS al posto del qSOFA come unico strumento di screening (raccomandazione forte, certezza moderata).</li><li>Uno score alto non fa diagnosi: dice che il paziente va visto adesso.</li></ul>'},
   render:function(box){
     var b=S.v.b,P=[['Frequenza respiratoria',b.fr+' atti/min',b.pts[0],'torace'],['SpO₂ (scala 1)',b.sp+'%',b.pts[1],'mano'],['Aria o ossigeno','aria ambiente',0,'mano'],['PA sistolica',b.ps+' mmHg',b.pts[3],'braccio'],['Frequenza cardiaca',b.fc+' bpm',b.pts[4],'braccio'],['Coscienza','confusione nuova',3,'testa'],['Temperatura',b.t+' °C',b.pts[6],'testa']];
     var sel=P.map(function(){return null});
@@ -1251,7 +1255,7 @@ var ROOMS=[
 var SCORED=ROOMS.filter(function(r){return r.scored!==false}).length;
 
 /* ---------- Motore ---------- */
-function reset(){S={room:0,stab:100,time:TOTAL_TIME,paused:false,hold:true,score:0,results:[],fails:0,crits:0,hint:false,team:'',prof:'',n:'',corso:'',roomT0:TOTAL_TIME,over:false,seen:{}};S.v=newVariant()}
+function reset(){S={room:0,stab:100,time:TOTAL_TIME,paused:false,hold:true,score:0,results:[],fails:0,crits:0,hint:false,alias:'',modo:'',prof:'',n:'',corso:'',q:{},pauseN:0,pauseS:0,roomT0:TOTAL_TIME,over:false,seen:{}};S.v=newVariant()}
 function fmt(t){var m=Math.floor(t/60),s=t%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s}
 function hudDraw(){
   $('clock').textContent=fmt(Math.max(0,S.time));$('clock').classList.toggle('low',S.time<=180);
@@ -1264,12 +1268,13 @@ function hudDraw(){
   $('pauseBtn').textContent=S.paused?'Riprendi':'Pausa';
 }
 setInterval(function(){
+  if(S.paused&&!S.over&&!S.hold&&!hud.hidden)S.pauseS=(S.pauseS||0)+1;
   if(S.over||S.hold||S.paused||hud.hidden||ROOMS[S.room].bonus)return;
   S.time--;if(S.time%20===0)S.stab--;
   hudDraw();
   if(S.time<=0||S.stab<=0)finish(false);
 },1000);
-$('pauseBtn').onclick=function(){S.paused=!S.paused;hudDraw()};
+$('pauseBtn').onclick=function(){S.paused=!S.paused;if(S.paused)S.pauseN=(S.pauseN||0)+1;hudDraw()};
 (function(){
   var cv=$('ecg'),x=cv.getContext('2d'),px=0,ph=0,last=0,py=15,still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   function wave(p){if(p<.1)return -.12*Math.sin(p/.1*Math.PI);if(p>.16&&p<.19)return .14;if(p>=.19&&p<.23)return -1;if(p>=.23&&p<.27)return .3;if(p>.38&&p<.56)return -.24*Math.sin((p-.38)/.18*Math.PI);return 0}
@@ -1284,16 +1289,18 @@ $('pauseBtn').onclick=function(){S.paused=!S.paused;hudDraw()};
 })();
 
 /* ---------- Risultati e archivio ---------- */
-var COLS=['id','data_ora','corso','variante','squadra','professione','componenti','esito','punti','punti_max','medaglia','tempo_s','stabilita_finale','errori_totali','errori_critici','indizi_totali','stanze_al_primo_tentativo'];
-ROOMS.forEach(function(r,i){['esito','errori','critici','indizio','punti','tempo_s'].forEach(function(k){COLS.push('s'+(i+1)+'_'+k)})});COLS.push('demo_vista');
+var COLS=['id','data_ora','corso','variante','professione','componenti','esito','punti','punti_max','medaglia','tempo_s','stabilita_finale','errori_totali','errori_critici','indizi_totali','stanze_al_primo_tentativo'];
+ROOMS.forEach(function(r,i){['esito','errori','critici','indizio','punti','tempo_s'].forEach(function(k){COLS.push('s'+(i+1)+'_'+k)})});COLS.push('demo_vista','modalita','ripetuta','pause_n','pause_s');
 var DEMO={done:false};
-var TEXTCOL={demo_vista:1,id:1,data_ora:1,corso:1,variante:1,squadra:1,professione:1,esito:1,medaglia:1};
+var TEXTCOL={ripetuta:1,modalita:1,demo_vista:1,id:1,data_ora:1,corso:1,variante:1,squadra:1,professione:1,esito:1,medaglia:1};
 function isText(c){return !!TEXTCOL[c]||/_esito$/.test(c)}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function cell(v){v=v==null?'':String(v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 function safeTxt(c,v){v=v==null?'':String(v);return isText(c)&&/^[=+\-@\t\r]/.test(v)?"'"+v:v}
-function rowLine(r){return COLS.map(function(c){return cell(safeTxt(c,r[c]))}).join(';')}
-function toCSV(rows){return '﻿'+COLS.join(';')+'\r\n'+rows.map(rowLine).join('\r\n')+'\r\n'}
+function qKeys(rows){var m={};rows.forEach(function(r){Object.keys(r||{}).forEach(function(k){if(/^q\d+_[a-z0-9]+$/.test(k))m[k]=1})});return Object.keys(m).sort(function(a,b){var x=parseInt(a.slice(1),10),y=parseInt(b.slice(1),10);return x-y||(a<b?-1:1)})}
+function colsFor(rows){return COLS.concat(qKeys(rows))}
+function rowLine(r,H){return (H||COLS).map(function(c){return cell(safeTxt(c,r[c]))}).join(';')}
+function toCSV(rows){var H=colsFor(rows);return '﻿'+H.join(';')+'\r\n'+rows.map(function(r){return rowLine(r,H)}).join('\r\n')+'\r\n'}
 function parseCSV(txt){
   var lines=[],cur=[],f='',q=false,i,ch,rows=[],skipped=0;
   txt=String(txt).replace(/^﻿/,'');
@@ -1304,10 +1311,11 @@ function parseCSV(txt){
     else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[i+1]==='\n')i++;cur.push(f);f='';if(cur.length>1||cur[0].trim()!=='')lines.push(cur);cur=[]}
     else f+=ch}
   cur.push(f);if(cur.length>1||cur[0].trim()!=='')lines.push(cur);
+  var HD=null;
   lines.forEach(function(a){
-    if(a[0].trim()==='id')return;
-    if(a.length<COLS.length){skipped++;return}
-    var r={};COLS.forEach(function(c,k){var v=String(a[k]).trim();if(isText(c))v=v.replace(/^'(?=[=+\-@])/,'');r[c]=isText(c)?v.slice(0,80):(v===''?'':(isFinite(Number(v))?Number(v):''))});
+    if(a[0].trim()==='id'){HD=a.map(function(x){return String(x).trim()});return}
+    var CC=HD||COLS;if(!HD&&a.length<COLS.length-8){skipped++;return}
+    var r={};CC.forEach(function(c,k){var v=String(a[k]==null?'':a[k]).trim();if(isText(c))v=v.replace(/^'(?=[=+\-@])/,'');r[c]=isText(c)?v.slice(0,80):(v===''?'':(isFinite(Number(v))?Number(v):''))});
     if(/^[A-Za-z0-9_-]{4,40}$/.test(r.id))rows.push(r);else skipped++});
   return {rows:rows,skipped:skipped};
 }
@@ -1323,10 +1331,15 @@ function codeNorm(v){return String(v||'').toUpperCase().replace(/\s+/g,'').repla
 function codeSum(b){var t=0;for(var i=0;i<b.length;i++)t+=(i+1)*b.charCodeAt(i);return CODE_ABC.charAt(t%32)}
 function codeOk(c){var m=/^([A-Z0-9]{2,10})-([A-HJ-NP-Z2-9]{4})([A-HJ-NP-Z2-9])$/.exec(c||'');return !!m&&codeSum(m[1]+'-'+m[2])===m[3]}
 function codeNew(prefix,used){var b,c,g=0;do{b='';for(var i=0;i<4;i++)b+=CODE_ABC.charAt(Math.floor(Math.random()*32));c=prefix+'-'+b;c+=codeSum(c);g++}while(used[c]&&g<500);used[c]=1;return c}
-function epSave(rec){if(!CFG.endpoint)return Promise.resolve(false);try{return limitT(fetch(CFG.endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(rec)}),10000).then(function(r){var ok=!!(r&&r.ok);if(ok)sentAdd(rec.id);return ok},function(){return false})}catch(e){return Promise.resolve(false)}}
+function epSave(rec){if(!CFG.endpoint)return Promise.resolve(false);try{return limitT(fetch(CFG.endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(rec)}),10000).then(function(r){if(!(r&&r.ok))return false;return r.json().then(function(a){return !(a&&a.ok===false)},function(){return true})},function(){return false}).then(function(ok){if(ok)localDrop(rec.id);return ok})}catch(e){return Promise.resolve(false)}}
+function localDrop(id){localPut(localGet().filter(function(x){return x&&x.id!==id}))}
+function doneGet(){try{return JSON.parse(localStorage.getItem('ers_fatte')||'{}')||{}}catch(e){return {}}}
+function doneAdd(k){try{var m=doneGet();m[k]=(m[k]||0)+1;localStorage.setItem('ers_fatte',JSON.stringify(m))}catch(e){}}
+var ALIAS=['Airone','Volpe','Lince','Falco','Gabbiano','Tasso','Riccio','Cervo','Lupo','Gufo','Picchio','Delfino','Lontra','Camoscio','Stambecco','Marmotta','Aquila','Rondine','Cigno','Fenicottero','Pettirosso','Scoiattolo','Castoro','Tartaruga'];
+function aliasNew(){return ALIAS[Math.floor(Math.random()*ALIAS.length)]+' '+(10+Math.floor(Math.random()*90))}
 function sentGet(){try{return JSON.parse(localStorage.getItem('ers_sent')||'{}')||{}}catch(e){return {}}}
 function sentAdd(id){try{var m=sentGet();m[id]=1;localStorage.setItem('ers_sent',JSON.stringify(m))}catch(e){}}
-function isFree(r){return !r||!r.squadra||r.corso==='prova libera'}
+function isFree(r){return !r||r.corso==='prova libera'}
 function epFlush(){if(!CFG.endpoint)return;var m=sentGet();localGet().forEach(function(r){if(r&&r.id&&!m[r.id]&&!isFree(r))epSave(r)})}
 function epAll(){if(!CFG.endpoint)return Promise.resolve(null);try{CFG._err='';return limitT(fetch(CFG.endpoint+'?chiave='+encodeURIComponent(pref('ers_key'))),10000).then(function(r){return r&&r.ok?r.json():null},function(){return null}).then(function(a){if(a&&a.errore)CFG._err=a.errore;return Array.isArray(a)?a.filter(function(x){return x&&x.id}):null},function(){return null})}catch(e){return Promise.resolve(null)}}
 function remoteSave(rec){if(isFree(rec))return Promise.resolve(false);return cap('db').then(function(db){if(!db)return epSave(rec);try{return limitT(db.collection('sessions').doc(rec.id).set(rec),10000).then(function(){return true},function(){return false})}catch(e){return false}})}
@@ -1337,15 +1350,17 @@ function blobSave(n,t){try{var b=new Blob([t],{type:(/\.csv$/.test(n)?'text/csv'
 function saveFile(name,text,boxEl){return cap('downloads').then(function(d){if(!d)return blobSave(name,text);return d.save({filename:name,data:text})}).then(function(){return true},function(e){if(!(e&&e.code==='declined'))showText(boxEl,text);return false})}
 function copyText(text,btn,boxEl){var o=btn.textContent,ok=function(){btn.textContent='Copiato';setTimeout(function(){btn.textContent=o},1500)};try{navigator.clipboard.writeText(text).then(ok,function(){showText(boxEl,text)})}catch(e){showText(boxEl,text)}}
 function buildRecord(escaped,max,medal,used){
-  var errs=0,crits=0,hints=0,first=0,rec={demo_vista:DEMO.done?'si':'no',variante:S.v.code,id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),data_ora:new Date().toISOString(),corso:S.corso||'',squadra:S.team||'',professione:S.prof||'non indicata',componenti:S.n||'',
+  var errs=0,crits=0,hints=0,first=0,rec={demo_vista:DEMO.done?'si':'no',variante:S.v.code,id:'g'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,8),data_ora:(function(d){var z=function(n){return (n<10?'0':'')+n};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())})(new Date()),corso:S.corso||'',modalita:S.modo||'',professione:S.prof||'non indicata',componenti:S.n||'',ripetuta:doneGet()[S.corso||'-']?'si':'no',pause_n:S.pauseN||0,pause_s:S.pauseS||0,
     esito:escaped?'uscito':(S.time<=0?'tempo scaduto':'paziente instabile'),punti:S.score,punti_max:max,medaglia:medal,tempo_s:used,stabilita_finale:Math.max(0,S.stab)};
   ROOMS.forEach(function(R,i){var r=S.results[i],k='s'+(i+1)+'_';
     rec[k+'esito']=r?(r.open?'non completata':(r.solved?'aperta':'soluzione mostrata')):'non raggiunta';
     rec[k+'errori']=r?r.fails:'';rec[k+'critici']=r?(r.crits||0):'';rec[k+'indizio']=r?(r.hint?1:0):'';rec[k+'punti']=r?r.pts:'';rec[k+'tempo_s']=r?r.secs:'';
     if(r){errs+=r.fails;crits+=r.crits||0;if(r.hint)hints++;if(r.solved&&r.fails===0&&r.scored!==false)first++}});
   rec.errori_totali=errs;rec.errori_critici=crits;rec.indizi_totali=hints;rec.stanze_al_primo_tentativo=first;
+  Object.keys(S.q||{}).forEach(function(k){rec[k]=S.q[k]});
   return rec;
 }
+function qLabels(){var m={};ROOMS.forEach(function(R,i){var src='';try{src=String(R.render)}catch(e){}var re=/c(?:Choice|Multi|Num|Dial)\('([^']+)',\s*'((?:[^'\\]|\\.)*)'/g,x;while((x=re.exec(src)))m['q'+(i+1)+'_'+x[1].toLowerCase().replace(/[^a-z0-9]/g,'')]=x[2].replace(/\\'/g,"'").replace(/<[^>]+>/g,'')});return m}
 function fmtDate(iso){var d=new Date(iso);if(isNaN(d))return '';var z=function(n){return (n<10?'0':'')+n};return z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes())}
 
 function archive(){
@@ -1357,28 +1372,6 @@ function archive(){
   var ex=el('button',null,'\u2190 Esci dall\'archivio');ex.type='button';ex.id='archExit';ex.onclick=start;top.appendChild(tl2);top.appendChild(ex);c.appendChild(top);
   var st=el('p','muted','Carico l\'archivio…');st.setAttribute('aria-live','polite');c.appendChild(st);
  if(CFG.endpoint){var kr=el('div','row'),ki=el('input');ki.type='password';ki.id='supKey';ki.placeholder='Chiave del supervisore';ki.setAttribute('aria-label','Chiave del supervisore');ki.value=pref('ers_key');var kb=el('button',null,'Carica dal server');kb.type='button';kb.onclick=function(){pref('ers_key',ki.value.trim());load()};kr.appendChild(ki);kr.appendChild(kb);c.appendChild(kr)}
- var gen=el('details',null,'<summary>'+'Genera i codici delle squadre'+'</summary>');
- gen.appendChild(el('p','muted','Un codice diverso per ogni squadra. Consegnate a ogni squadra il suo codice e tenete l\'elenco: è l\'unico collegamento tra codice e squadra.'));
- var gf=el('div','form','<label for="genSigla">'+'Sigla del corso (2–10 lettere o cifre)'+'<input type="text" id="genSigla" maxlength="10" autocapitalize="characters" spellcheck="false" placeholder="'+'es. SEPSI1226'+'"></label><label for="genN">'+'Numero di squadre'+'<input type="number" id="genN" min="1" max="60" value="10" inputmode="numeric"></label>');gen.appendChild(gf);
- var gb=el('button','primary','Genera codici');gb.type='button';gb.id='genBtn';gen.appendChild(gb);
- var gout=el('div','stack');gen.appendChild(gout);
- gb.onclick=function(){
-   var sig=codeNorm($('genSigla').value).replace(/-/g,'').slice(0,10),n=parseInt($('genN').value,10);
-   gout.innerHTML='';if(sig.length<2){gout.appendChild(el('p','note ko','Scrivete una sigla di almeno 2 lettere o cifre.'));return}
-   if(!(n>=1&&n<=60)){gout.appendChild(el('p','note ko','Il numero di squadre va da 1 a 60.'));return}
-   var old=[];try{old=JSON.parse(localStorage.getItem('ers_codes')||'[]')||[]}catch(e){}var used={};old.forEach(function(x){used[x.codice]=1});
-   var list=[];for(var i=0;i<n;i++)list.push({n:i+1,codice:codeNew(sig,used),corso:sig});
-   try{localStorage.setItem('ers_codes',JSON.stringify(old.concat(list.map(function(x){return {codice:x.codice,corso:sig,data:new Date().toISOString()}})).slice(-2000)))}catch(e){}
-   var t='<div class="tablebox"><table class="res" id="genTab"><tr><th>'+'Squadra'+'</th><th>'+'Codice'+'</th></tr>';list.forEach(function(x){t+='<tr><td>'+x.n+'</td><td class="code">'+x.codice+'</td></tr>'});gout.appendChild(el('div',null,t+'</table></div>'));
-   var csv='\ufeff'+'Squadra;Codice;Corso'+'\r\n'+list.map(function(x){return x.n+';'+x.codice+';'+sig}).join('\r\n')+'\r\n';
-   var gr=el('div','row'),gd=el('button',null,'Scarica l\'elenco (CSV)'),gc=el('button',null,'Copia l\'elenco'),gbox=el('div','stack');gd.type=gc.type='button';
-   gd.onclick=function(){saveFile('codici-'+sig+'.csv',csv,gbox)};gc.onclick=function(){copyText(list.map(function(x){return x.n+'\t'+x.codice}).join('\n'),gc,gbox)};gr.appendChild(gd);gr.appendChild(gc);
-   if(CFG.endpoint){var gs=el('button','primary','Registra i codici sul server');gs.type='button';gs.id='genReg';var gm=el('p','muted','');gm.setAttribute('aria-live','polite');
-     gs.onclick=function(){var k=$('supKey')?$('supKey').value.trim():pref('ers_key');if(!k){gm.textContent='Scrivete prima la chiave del supervisore.';return}pref('ers_key',k);gs.disabled=true;gm.textContent='Invio in corso…';
-       limitT(fetch(CFG.endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({azione:'codici',chiave:k,corso:sig,codici:list.map(function(x){return x.codice})})}),15000).then(function(r){return r.json()}).then(function(a){gs.disabled=false;gm.textContent=a&&a.ok?('Codici registrati sul server: '+a.n+'.'):(a&&a.errore==='chiave'?'Chiave non valida: codici non registrati.':'Registrazione non riuscita.')},function(){gs.disabled=false;gm.textContent='Server non raggiungibile: codici non registrati.'})};
-     gr.appendChild(gs);gout.appendChild(gr);gout.appendChild(gm)}else gout.appendChild(gr);
-   gout.appendChild(gbox)};
- c.appendChild(gen);
  var fbox=el('div','row');c.appendChild(fbox);var selC='';
  var dash=el('div','stack');c.appendChild(dash);
   var sum=el('div','tablebox'),tb=el('div','tablebox'),out=el('div','stack');
@@ -1404,8 +1397,6 @@ function archive(){
     dl.disabled=cp.disabled=!rows.length;
     var cs={};rows.forEach(function(r){if(r.corso)cs[r.corso]=1});var cl=Object.keys(cs).sort();
     if(cl.length>1){var o='<label for="fCorso">'+'Corso'+' <select id="fCorso"><option value="">'+'Tutti i corsi'+'</option>';cl.forEach(function(k){o+='<option'+(k===selC?' selected':'')+' value="'+esc(k)+'">'+esc(k)+'</option>'});fbox.innerHTML=o+'</select></label>';$('fCorso').onchange=function(){selC=this.value;draw()}}else{fbox.innerHTML='';selC=''}
-    var dup={};rows.forEach(function(r){if(r.squadra)dup[r.squadra]=(dup[r.squadra]||0)+1});
-    var ctrl=function(r){if(r.controllo)return r.controllo;if(!r.squadra||r.corso==='prova libera')return 'prova libera';if(!codeOk(r.squadra))return 'codice non valido';if(dup[r.squadra]>1)return 'codice ripetuto';return ''};
     var V=selC?rows.filter(function(r){return r.corso===selC}):rows;
     if(!V.length){sum.innerHTML='';dash.innerHTML='';tb.innerHTML='<p class="muted">Nessun risultato ancora. I gruppi compaiono qui alla fine di ogni partita.</p>';return}
     var N=V.length,U=V.filter(function(r){return r.esito==='uscito'}).length,T=V.filter(function(r){return r.esito==='tempo scaduto'}).length;
@@ -1423,15 +1414,13 @@ function archive(){
     var g={},order=[];
     V.forEach(function(r){var k=r.professione||'non indicata';if(!g[k]){g[k]={n:0,p:0,u:0,f:0};order.push(k)}g[k].n++;g[k].p+=Number(r.punti)||0;g[k].f+=Number(r.stanze_al_primo_tentativo)||0;if(r.esito==='uscito')g[k].u++});
     var h='<table class="res"><tr><th>Professione</th><th>Gruppi</th><th>Punti medi</th><th>Usciti</th><th>Turni al 1° tentativo</th></tr>';
-    order.forEach(function(k){var x=g[k];h+='<tr><td>'+esc(k)+'</td><td>'+x.n+'</td><td>'+Math.round(x.p/x.n)+'</td><td>'+x.u+' su '+x.n+'</td><td>'+(x.f/x.n).toFixed(1).replace('.',',')+' su '+SCORED+'</td></tr>'});
+    order.forEach(function(k){var x=g[k];h+=x.n<3?'<tr><td>'+esc(k)+'</td><td>'+x.n+'</td><td colspan="3" class="muted">'+'Meno di 3 partite: non mostrato, per non rendere riconoscibili le squadre.'+'</td></tr>':'<tr><td>'+esc(k)+'</td><td>'+x.n+'</td><td>'+Math.round(x.p/x.n)+'</td><td>'+x.u+' su '+x.n+'</td><td>'+(x.f/x.n).toFixed(1).replace('.',',')+' su '+SCORED+'</td></tr>'});
     sum.innerHTML=h+'</table>';
-    var t='<table class="res"><tr><th>Data</th><th>Corso</th><th>Squadra o utente</th><th>Professione</th><th>N.</th><th>Esito</th><th>Punti</th><th>Tempo</th><th>Errori</th><th>Critici</th><th>Ultimo turno</th><th>'+'Controllo'+'</th><th></th></tr>';
-    V.forEach(function(r,i){t+='<tr><td>'+esc(fmtDate(r.data_ora))+'</td><td>'+esc(r.corso)+'</td><td>'+esc(r.squadra)+'</td><td>'+esc(r.professione)+'</td><td>'+esc(r.componenti)+'</td><td>'+esc(r.esito)+'</td><td>'+esc(r.punti)+'</td><td>'+esc(fmt(Number(r.tempo_s)||0))+'</td><td>'+esc(r.errori_totali)+'</td><td>'+esc(r.errori_critici)+'</td><td>'+lastOf(r)+'</td><td class="ctl">'+esc(ctrl(r))+'</td><td><button type="button" class="small ghost" data-i="'+i+'">Elimina</button></td></tr>'});
-    tb.innerHTML=t+'</table>';
-    [].forEach.call(tb.querySelectorAll('button[data-i]'),function(b){b.onclick=function(){
-      if(b.textContent!=='Conferma'){b.textContent='Conferma';return}
-      var r=V[Number(b.getAttribute('data-i'))];b.disabled=true;
-      (remoteOK?remoteDel(r.id):Promise.resolve(true)).then(function(ok){if(remoteOK&&!ok){b.disabled=false;b.textContent='Elimina';st.textContent='Le righe salvate sul server si eliminano dal foglio dei risultati.';return}localPut(localGet().filter(function(x){return x.id!==r.id}));load()})}});
+    var QL=qLabels(),qk=qKeys(V),qt='<h3>'+'Domanda per domanda'+'</h3><p class="muted">'+'Risposta al primo tentativo. Le domande scritte, non le prove a scelta libera come l\'ordine SBAR o il codice della porta.'+'</p><table class="res errs" id="qTab"><tr><th>'+'Turno'+'</th><th>'+'Domanda'+'</th><th>'+'Risposte'+'</th><th>'+'Sbagliate al 1° tentativo'+'</th></tr>';
+    var qs=qk.map(function(k){var n=0,w=0;V.forEach(function(r){var x=r[k];if(x===''||x==null)return;n++;if(Number(x)===0)w++});return {k:k,t:parseInt(k.slice(1),10),n:n,w:w,p:n?w/n:0}}).filter(function(o){return o.n});
+    qs.sort(function(a,b){return b.p-a.p||a.t-b.t});
+    qs.forEach(function(o){qt+='<tr><td>'+o.t+'</td><td>'+esc(QL[o.k]||o.k.replace(/^q\d+_/,''))+'</td><td>'+o.n+'</td><td><span class="ebar"><i style="width:'+Math.round(o.p*100)+'%"></i></span>'+Math.round(o.p*100)+'%</td></tr>'});
+    tb.innerHTML=qs.length?qt+'</table>':'';
   }
   function load(){
     remoteAll().then(function(rem){
@@ -1443,7 +1432,7 @@ function archive(){
       return chain.then(function(){
         var left=pend.filter(function(r){return !map[r.id]});
         rows=Object.keys(map).map(function(k){return map[k]}).concat(left).sort(function(a,b){return String(a.data_ora)<String(b.data_ora)?-1:1});
-        var ng=rows.length+(rows.length===1?' gruppo':' gruppi');st.textContent=CFG._err==='chiave'?('Chiave non valida: il server non ha restituito i risultati. Qui vedi solo quelli salvati su questo dispositivo'+' ('+ng+').'):remoteOK?('Archivio del corso: '+ng+'.'+(left.length?' Di questi, '+left.length+' solo su questo dispositivo.':'')):('L\'archivio condiviso non è raggiungibile da questo dispositivo: qui vedi solo i risultati salvati in locale ('+ng+').');
+        var ng=rows.length+(rows.length===1?' partita':' partite');st.textContent=CFG._err==='chiave'?('Chiave non valida: il server non ha restituito i risultati. Qui vedi solo quelli salvati su questo dispositivo'+' ('+ng+').'):remoteOK?('Partite ricevute: '+ng+'.'+(left.length?' Di questi, '+left.length+' solo su questo dispositivo.':'')):('L\'archivio condiviso non è raggiungibile da questo dispositivo: qui vedi solo i risultati salvati in locale ('+ng+').');
         draw();
       });
     });
@@ -1455,45 +1444,45 @@ function start(){
   if(liveTwin){liveTwin.destroy();liveTwin=null}
   app.innerHTML='';hud.hidden=true;
   var c=el('section','card hero');
-  c.appendChild(el('div','kicker','Escape Room Sepsi · lezione per infermieri · 30 minuti'));
+  c.appendChild(el('div','kicker','Escape Room Sepsi · gioco per infermieri · 30 minuti'));
   c.appendChild(el('h1',null,'Impariamo a riconoscere la <em>sepsi</em> con un gioco'));
   c.appendChild(el('div',null,'<svg viewBox="0 0 600 46" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#d9482b" stroke-width="2" stroke-linejoin="round" points="0,26 60,26 72,20 84,26 100,26 106,30 114,3 122,38 130,26 160,26 176,18 192,26 250,26 262,20 274,26 290,26 296,30 304,3 312,38 320,26 350,26 366,18 382,26 430,26 440,21 450,26 462,26 467,30 474,6 481,37 488,26 512,26 524,19 536,26 600,26"/></svg>'));
   c.appendChild(el('p',null,'Sette pazienti da conoscere, dieci porte da aprire. In ogni turno esamini il paziente, raccogli gli indizi, fai la tua ipotesi e la metti alla prova. Il camice si apre: torace, addome e gambe si ispezionano solo scoprendo il paziente. Se sbagli, il gioco ti spiega perché e si riprova: qui si impara giocando, da soli o in squadra.'));
   c.appendChild(el('ul','plain','<li>Ogni turno vale 100 punti al primo tentativo, 60 al secondo, 30 al terzo. Dopo tre errori la soluzione viene mostrata e si prosegue.</li><li>Ogni errore toglie stabilità al paziente; ogni turno risolto gliene restituisce.</li><li>Un errore critico, quello che in corsia farebbe danno, toglie più stabilità e 20 punti.</li><li>Un indizio costa 10 punti.</li><li>Il turno del bambino è fuori punteggio: il massimo è 700.</li><li>Il tempo si ferma mentre leggete la spiegazione.</li>'));
   var db=el('div','demo-box','<div><b>Prima di giocare: la demo 3D.</b> Otto passi con un paziente dimostrativo, circa 8 minuti. In ogni passo: la regola generale, che cosa osservare sul paziente, la deduzione.</div>');
   var dbt=el('button','primary','Apri la demo 3D');dbt.type='button';dbt.onclick=demo;db.appendChild(dbt);if(DEMO.done)db.appendChild(el('div','muted','Demo completata: potete rivederla o iniziare la partita.'));c.appendChild(db);
-  var r=el('div','form','<label for="team">'+'Codice della squadra'+'<input type="text" id="team" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="'+'es. SEPSI1226-K7Q4M'+'"></label>'
-    +'<label for="prof">Professione del gruppo<select id="prof"><option value="non indicata">Scegli…</option><option>infermieri</option><option>medici</option><option>gruppo misto</option><option>altro</option></select></label>'
-    +'<label for="ncomp">Numero di componenti<input type="number" id="ncomp" min="1" max="30" inputmode="numeric"></label>');
+  var r=el('div','form','<label for="modo">'+'Come giocate'+'<select id="modo"><option value="squadra">'+'In squadra'+'</option><option value="singolo">'+'Da solo'+'</option></select></label>'
+    +'<label for="prof"><span id="profLbl">'+'Professione del gruppo'+'</span><select id="prof"></select></label>'
+    +'<label for="ncomp" id="ncompBox">'+'Numero di componenti'+'<input type="number" id="ncomp" min="1" max="30" inputmode="numeric"></label>');
   c.appendChild(r);
-  c.appendChild(el('p','muted','Ogni squadra usa il codice ricevuto dal docente, diverso per ogni squadra: niente nomi. L\'elenco che collega codici e squadre resta al docente.'));
+  var PROFS=[['non indicata','Scegli…','Scegli…'],['infermieri','Infermieri','Infermiere/a'],['medici','Medici','Medico'],['gruppo misto','Gruppo misto',''],['altro','Altro','Altro']];
+  var syncModo=function(){var solo=$('modo').value==='singolo',sel=$('prof'),old=sel.value;
+    $('profLbl').textContent=solo?'Professione':'Professione del gruppo';
+    $('ncompBox').style.display=solo?'none':'';
+    sel.innerHTML='';PROFS.forEach(function(o){var t=solo?o[2]:o[1];if(!t)return;var op=document.createElement('option');op.value=o[0];op.textContent=t;sel.appendChild(op)});
+    sel.value=old;if(!sel.value||sel.value!==old)sel.value='non indicata'};
+  c.appendChild(el('p','note hint','<b>Partecipazione anonima.</b> '+'L\'app non chiede nomi: a ogni partita estrae un nome di squadra a caso, che resta su questo schermo. A fine partita invia solo punteggi, tempi ed errori, senza nome né orario, per statistiche anonime. Poi su questo dispositivo non resta copia.'));
   var cmsg=el('p','note ko');cmsg.hidden=true;cmsg.id='codeMsg';cmsg.setAttribute('aria-live','polite');c.appendChild(cmsg);
-  var go=function(code){var pr=$('prof').value,n=parseInt($('ncomp').value,10);reset();S.team=code;S.corso=code?code.split('-')[0]:'prova libera';S.prof=pr;S.n=(n>0&&n<=30)?n:'';hud.hidden=false;enter()};
-  var bad=function(t){cmsg.textContent=t;cmsg.hidden=false;try{$('team').focus()}catch(e){}};
+  var go=function(sigla,free){var pr=$('prof').value,n=parseInt($('ncomp').value,10),modo=$('modo').value;reset();S.alias=aliasNew();S.modo=modo;S.corso=free?'prova libera':sigla;S.prof=pr;S.n=modo==='singolo'?1:((n>0&&n<=30)?n:'');hud.hidden=false;enter()};
   var b=el('button','primary','Iniziamo a giocare');b.type='button';
-  b.onclick=function(){var code=codeNorm($('team').value);$('team').value=code;
-    if(!code)return bad('Scrivete il codice ricevuto dal docente. Per giocare senza codice usate la prova libera.');
-    if(!codeOk(code))return bad('Codice non valido: controllate lettere e numeri. Il codice ha la forma SIGLA-XXXXX, per esempio SEPSI1226-K7Q4M.');
-    if(localGet().some(function(x){return x&&x.squadra===code}))return bad('Questo codice è già stato usato su questo dispositivo. Ogni squadra gioca una sola partita valutata: chiedete un nuovo codice al docente.');
-    go(code)};
+  b.onclick=function(){go('',false)};
   c.appendChild(b);
-  var fr=el('button',null,'Prova libera, senza codice');fr.type='button';fr.id='freeBtn';fr.onclick=function(){go('')};c.appendChild(fr);
-  c.appendChild(el('p','muted','Nella prova libera il risultato resta su questo dispositivo e non viene inviato al docente.'));
+  var fr=el('button',null,'Gioca senza inviare i risultati');fr.type='button';fr.id='freeBtn';fr.onclick=function(){go('',true)};c.appendChild(fr);
   var ar=el('button','ghost','Archivio e cruscotto (supervisore)');ar.type='button';ar.onclick=archive;c.appendChild(ar);
-  c.appendChild(el('div','credits','Lezione ideata e realizzata dalla <b>Dott.ssa Lilia Andriani</b><br><span class="muted">Specialista in Microbiologia e Virologia · Referente articolazione Chiavenna<br>Presidio di Chiavenna – S.C. Laboratorio – Dipartimento dei Servizi Diagnostici<br>Azienda Socio Sanitaria Territoriale (ASST) Valtellina e Alto Lario<br>via Cereria 4, 23022 Chiavenna (SO)</span><br>Collaboratrice: <b>Giulia Nogara</b><br><span class="muted">Dirigente Biologo in Patologia Clinica – Responsabile Settore Biochimica Clinica, Ematologia e Coagulazione<br>Italia Hospital S.p.A. – Ospedale Generale di Zona Moriggia-Pelascini<br>Laboratorio Analisi Chimico Cliniche, Microbiologia e Sezione Trasfusionale – Ospedale classificato religioso convenzionato con Regione Lombardia, Gravedona ed Uniti (CO)</span><br>Consulente medico per la docenza: <b>Dr. Riccardo Lucis</b><br><span class="muted">Dipartimento di Assistenza Distrettuale – Area Isontina, Distretto Alto Isontino (Gorizia–Cormons), Azienda Sanitaria Universitaria Giuliano Isontina (ASUGI) · Docente a contratto di Microbiologia e Microbiologia clinica, Corso di Laurea in Infermieristica, Università di Udine</span><br><span class="muted">Meccanica di gioco ispirata a Septris (Stanford Medicine). Caso clinico di fantasia.</span><br><span class="muted">© 2026 Lilia Andriani · Licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" rel="license">Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)</a></span>'));
+  c.appendChild(el('div','credits','Gioco ideato e realizzato dalla <b>Dott.ssa Lilia Andriani</b><br><span class="muted">Specialista in Microbiologia e Virologia · Referente articolazione Chiavenna<br>Presidio di Chiavenna – S.C. Laboratorio – Dipartimento dei Servizi Diagnostici<br>Azienda Socio Sanitaria Territoriale (ASST) Valtellina e Alto Lario<br>via Cereria 4, 23022 Chiavenna (SO)</span><br>Collaboratrice: <b>Giulia Nogara</b><br><span class="muted">Dirigente Biologo in Patologia Clinica – Responsabile Settore Biochimica Clinica, Ematologia e Coagulazione<br>Italia Hospital S.p.A. – Ospedale Generale di Zona Moriggia-Pelascini<br>Laboratorio Analisi Chimico Cliniche, Microbiologia e Sezione Trasfusionale – Ospedale classificato religioso convenzionato con Regione Lombardia, Gravedona ed Uniti (CO)</span><br>Consulente medico per la docenza: <b>Dr. Riccardo Lucis</b><br><span class="muted">Dipartimento di Assistenza Distrettuale – Area Isontina, Distretto Alto Isontino (Gorizia–Cormons), Azienda Sanitaria Universitaria Giuliano Isontina (ASUGI) · Docente a contratto di Microbiologia e Microbiologia clinica, Corso di Laurea in Infermieristica, Università di Udine</span><br><span class="muted">Meccanica di gioco ispirata a Septris (Stanford Medicine). Caso clinico di fantasia.</span><br><span class="muted">© 2026 Lilia Andriani · Licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" rel="license">Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)</a></span>'));
   app.appendChild(c);
-  try{$('corso').value=pref('ers_corso')}catch(e){}
-  app.appendChild(el('details',null,'<summary>Guida per il docente</summary>'
+  $('modo').onchange=syncModo;syncModo();
+  app.appendChild(el('details',null,'<summary>Guida e fonti</summary>'
    +'<p><b>La porta e il braccialetto.</b> Finita la prova clinica di un turno, la porta è chiusa. Si apre con un codice di quattro cifre che si legge sul braccialetto del paziente, mostrato sotto la prova: ogni porta dice quale dato serve (per esempio giorno e mese di nascita) e dà un esempio. Scritto il codice sul tastierino, la porta si apre e diventa il pulsante «Cambia turno». Il codice non dà e non toglie punti e il tempo resta fermo; dopo due errori il dato viene evidenziato, dopo tre il codice viene mostrato. Serve a esercitare l\'identificazione con due identificatori. Il braccialetto resta al polso nei trasferimenti e si taglia solo alla dimissione: è l\'ultima porta del gioco.</p>'
    +'<p><b>Demo 3D.</b> Prima della partita i gruppi possono seguire la demo in otto passi con il paziente dimostrativo Giorgio: definizione di sepsi, NEWS2, SBAR, emocoltura, prima ora, mancato recupero dopo i liquidi, bambino, emocoltura positiva. Ogni passo segue lo schema regola generale, osservazione sul paziente, deduzione. La demo non dà punti; il file dei risultati riporta se il gruppo l\'ha completata (colonna demo_vista).</p>'
    +'<p><b>Obiettivi.</b> Al termine i partecipanti sanno: assegnare la priorità a cinque pazienti e riconoscere una sepsi atipica; calcolare il NEWS2 e riconoscere la soglia di emergenza; comunicare con SBAR; eseguire correttamente il prelievo per emocoltura; organizzare le azioni della prima ora; riconoscere il mancato recupero dopo i fluidi; indicare che cosa cambia nel bambino; gestire la comunicazione di un\'emocoltura positiva.</p>'
    +'<p><b>Metodo deduttivo.</b> I dati non vengono forniti: si rilevano esaminando il gemello virtuale. In ogni turno la sequenza è la stessa: regola generale, indizi raccolti sul paziente, conclusione, verifica. Nel debriefing fate ripetere a voce la catena «poiché… e poiché… allora…».</p>'
    +'<p><b>Gemelli virtuali.</b> Sono modelli 3D didattici guidati dai dati di sei casi di fantasia (corporature diverse ed età pediatrica): i segni si vedono sul corpo: viso arrossato per la febbre, ginocchia e gambe violacee per la marezzatura, gambe ingrossate per gli edemi, respiro più o meno rapido, colore delle urine. Il camice si apre: marezzatura alle ginocchia, medicazioni e ferita chirurgica si vedono solo scoprendo il paziente, e torace e gambe si ispezionano a camice aperto (i pazienti indossano biancheria). Il letto ruota in ogni direzione trascinando, si ingrandisce con due dita, con la rotella o con i pulsanti + e −, e si sposta con due dita. I pulsanti Intero, Volto, Mano e Gambe avvicinano la vista; nella vista Mano si legge il display del saturimetro, che mostra il valore dopo che la mano è stata esaminata. Pelle, capelli ed espressione del volto sono generati dal programma, senza fotografie. Non derivano da dati di pazienti reali.</p>'
    +'<p><b>Conduzione.</b> Squadre di 3–4 persone, un dispositivo per squadra oppure un solo schermo proiettato con decisione a maggioranza. 5 minuti di consegna, 30 di gioco, 15 di debriefing. Il tasto Pausa ferma il tempo per discutere. A ogni partita cambiano alcuni valori del caso (parametri di Bruno, pesi, pressione dopo il bolo) e l\'ordine delle opzioni, così le risposte non passano da un gruppo all\'altro.</p>'
-   +'<p><b>Risultati e CSV.</b> Alla fine di ogni partita il risultato del gruppo viene salvato. Se il dispositivo è collegato con l\'account del docente finisce direttamente nell\'archivio del corso; altrimenti resta sul dispositivo e il gruppo copia la riga CSV dalla schermata finale e la invia al docente, che la incolla in «Archivio dei risultati». Dall\'archivio si scarica un unico file CSV con una riga per gruppo: professione, esito, punti, tempo, errori e indizi turno per turno.</p>'
+   +'<p><b>Risultati anonimi.</b> Non si chiedono nomi né codici: a ogni partita l\'app estrae un nome di squadra a caso, che resta sullo schermo. A fine partita invia una riga anonima, con la sola data: esito, punti, tempo, pause, errori turno per turno e risposta giusta o sbagliata al primo tentativo per ogni domanda. Nel foglio la riga finisce in una posizione a caso, così l\'ordine di arrivo non dice chi ha finito quando. Il dispositivo cancella la sua copia appena il foglio conferma. Nel cruscotto si vedono solo dati aggregati; dal cruscotto si scarica il CSV con una riga per partita, per le analisi statistiche.</p>'
    +'<p><b>Domande per il debriefing.</b></p><ul class="plain"><li>In quale turno avete perso più tempo, e perché?</li><li>Nel vostro reparto chi calcola il NEWS2 di notte, e a quale valore si chiama?</li><li>Che cosa ritarda davvero la prima dose di antibiotico da noi?</li><li>Quante emocolture del vostro reparto arrivano con un solo set o con flaconi poco riempiti?</li></ul>'
    +'<p><b>Fonti.</b></p><ul class="plain"><li><a href="https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026">Surviving Sepsis Campaign, linee guida internazionali 2026 (adulti)</a></li><li><a href="https://laboratorio.asst-val.it/assets/032f8d5e-b13d-4c39-9372-d02ab5d6e12a.pdf">ASST Valtellina e Alto Lario, Modalità di esecuzione dell\'emocoltura, IO DS 22 Rev. 01 (2019)</a></li><li>Royal College of Physicians, National Early Warning Score (NEWS) 2, 2017</li><li><a href="https://www.nice.org.uk/guidance/NG254/chapter/face-to-face-assessment">NICE, Suspected sepsis, valutazione clinica (nota sul saturimetro e la pelle scura)</a></li><li><a href="https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-the-management-of-sepsis-and-septic-shock-in">Surviving Sepsis Campaign, linee guida pediatriche 2026</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/26903338/">Sepsis-3, definizioni di consenso di sepsi e shock settico, JAMA 2016</a> (demo)</li><li><a href="https://jamanetwork.com/journals/jama/fullarticle/2814297">Criteri Phoenix per sepsi e shock settico nel bambino, JAMA 2024</a> (demo)</li><li><a href="https://pubmed.ncbi.nlm.nih.gov/19489710/">IDSA, linee guida 2009 su diagnosi e gestione delle infezioni da catetere intravascolare</a> (turno 9)</li><li><a href="https://doi.org/10.1093/cid/ciae403">IDSA, indicazioni 2024 sul trattamento delle infezioni da Gram-negativi resistenti</a> (turno 9, KPC)</li><li><a href="https://www.epicentro.iss.it/antibiotico-resistenza/cre">Ministero della Salute, circolare 6 dicembre 2019 n. 35470 sugli enterobatteri resistenti ai carbapenemi, e sorveglianza ISS</a> (turni 9 e 10)</li><li><a href="https://www.cdc.gov/c-diff/hcp/clinical-guidance/index.html">CDC, indicazioni per la prevenzione di C. difficile negli ospedali per acuti</a> (turno 10)</li><li><a href="https://academic.oup.com/cid/article/66/7/e1/4855916">IDSA e SHEA, linee guida 2017 su C. difficile</a> (turno 10)</li><li><a href="https://pubmed.ncbi.nlm.nih.gov/27460910/">ESCMID, indicazioni 2016 per la diagnosi di C. difficile</a> (turno 10)</li><li><a href="https://doi.org/10.14309/ajg.0000000000001278">ACG, linee guida 2021 su C. difficile</a> (turno 10)</li><li><a href="https://www.gimpios.it/archivio/3976/articoli/39554/">GImPIOS 2022, «Raccomandazioni» per la prevenzione e il controllo delle infezioni da Clostridioides difficile</a> (turno 10)</li><li><a href="https://www.epicentro.iss.it/sorveglianza-ica/pdf/All.%204%20del%20PO_%20Breve%20guida%20alla%20diagnosi%20della%20CDI%20e%20all%27isolamento%20ed%20identificazione%20di%20C.%20difficile.pdf">Istituto Superiore di Sanità, Breve guida alla diagnosi delle infezioni da Clostridioides difficile, 2022</a> (turno 10)</li><li><a href="https://amcli.it/percorsi-diagnostici-218/">AMCLI, Percorso diagnostico «Enteriti di origine infettiva», 2023</a> (turno 10)</li><li><a href="https://www.cdc.gov/infection-control/hcp/core-practices/index.html">CDC, pratiche di base per la prevenzione delle infezioni: precauzioni standard</a> (turno 10)</li><li><a href="https://med.stanford.edu/septris">Septris, Stanford Medicine</a> (ispirazione per la meccanica)</li><li><a href="https://github.com/makehumancommunity/makehuman">MakeHuman</a>: maglia anatomica, forme del corpo ed espressioni del volto dei pazienti 3D, rilasciate in CC0</li></ul>'
-   +'<p class="muted">Materiale didattico. Non sostituisce i protocolli aziendali né la prescrizione medica. Verificare che le fonti citate siano la revisione in vigore prima dell\'uso in aula.</p>'));
+   +'<p class="muted">Materiale didattico. Non sostituisce i protocolli aziendali né la prescrizione medica. Verificare che le fonti citate siano la revisione in vigore prima dell\'uso.</p>'));
 }
 
 /* ---------- Demo 3D: regola generale, osservazione, deduzione ---------- */
@@ -1587,6 +1576,7 @@ function enter(){
   var R=ROOMS[S.room];app.innerHTML='';
   var c=el('section','card');
   c.appendChild(el('div','room-head','<div class="room-num">0'+(S.room+1)+'</div><div class="stack" style="gap:6px"><div class="kicker">'+R.time+(R.scored===false?' · fuori punteggio':'')+'</div><h2>'+R.name+'</h2></div>'));
+  if(S.room===0&&S.alias)c.appendChild(el('p','note hint','Il vostro nome per questa partita: <b>'+esc(S.alias)+'</b>. È estratto a caso e non viene inviato.'));
   c.appendChild(el('p',null,val(R.intro)));
   var box=el('div','stack');c.appendChild(box);
   var check=R.render(box);
@@ -1598,6 +1588,7 @@ function enter(){
   v.onclick=function(){
     if(S.paused){fb.innerHTML='';fb.appendChild(el('div','note hint','Il gioco è in pausa: tocca Riprendi in alto per continuare.'));return}
     var res=check();
+    if(res&&res.det&&!res.soft)res.det.forEach(function(d){var k='q'+(S.room+1)+'_'+d[0];if(!(k in S.q))S.q[k]=d[1]});
     if(res.ok){close(true,c,row)}
     else if(res.soft){fb.innerHTML='';fb.appendChild(el('div','note hint',res.msg))}
     else{
@@ -1697,21 +1688,38 @@ function finish(escaped){
   c.appendChild(el('div','kicker',escaped?'Fine del gioco':'Si riprova'));
   c.appendChild(el('h2',null,escaped?'Ce l\'avete fatta! Avete riconosciuto la sepsi in tempo e Bruno ha la sua terapia mirata.':(S.time<=0?'Tempo scaduto. Guardate che cosa avete già imparato e riprovate.':'Bruno aveva bisogno di aiuto più in fretta. Rileggete le spiegazioni e riprovate.')));
   c.appendChild(el('div','row','<div class="score">'+S.score+'<span style="font-size:1.4rem"> / '+max+'</span></div><span class="medal">'+medal+'</span>'));
-  c.appendChild(el('p','muted',(S.team?'Squadra '+S.team.replace(/[<>&]/g,'')+' · ':'')+'Tempo impiegato '+fmt(used)+' · Stabilità finale '+Math.max(0,S.stab)));
+  c.appendChild(el('p','muted',(S.alias?'<b>'+esc(S.alias)+'</b> · ':'')+'Tempo impiegato '+fmt(used)+' · Stabilità finale '+Math.max(0,S.stab)));
   var t='<div class="tablebox"><table class="res"><tr><th>Turno</th><th>Esito</th><th>Errori</th><th>Critici</th><th>Indizio</th><th>Punti</th></tr>';
   ROOMS.forEach(function(R,i){var r=S.results[i];t+='<tr><td>'+(i+1)+'. '+R.name+'</td><td>'+(r?(r.open?'non completata':(r.solved?'aperta':'soluzione mostrata')):'non raggiunta')+'</td><td>'+(r?r.fails:'–')+'</td><td>'+(r?r.crits||0:'–')+'</td><td>'+(r&&r.hint?'sì':'no')+'</td><td>'+(R.scored===false?'fuori punteggio':(r?r.pts:0))+'</td></tr>'});
   c.appendChild(el('div',null,t+'</table></div>'));
+  (function(){var QL=qLabels(),ks=Object.keys(S.q||{}),giuste=ks.filter(function(k){return S.q[k]===1}).length;
+    var first=0,crit=0,hints=0,shown=[];ROOMS.forEach(function(R,i){var r=S.results[i];if(!r)return;if(r.solved&&r.fails===0&&R.scored!==false)first++;crit+=r.crits||0;if(r.hint)hints++;if(!r.solved&&!r.open)shown.push((i+1)+'. '+R.name)});
+    var bar=function(lab,v,txt){v=Math.max(0,Math.min(1,v));return '<div class="traguardo"><span>'+lab+'</span><span class="ebar"><i style="width:'+Math.round(v*100)+'%"></i></span><b>'+txt+'</b></div>'};
+    var h='<h3>'+'Il vostro riepilogo'+'</h3><p class="muted">'+'Solo per voi: non viene inviato e sparisce quando chiudete la pagina.'+'</p>';
+    h+=bar('Punti sul massimo',S.score/max,Math.round(S.score/max*100)+'%');
+    h+=bar('Turni risolti al primo tentativo',first/SCORED,first+' su '+SCORED);
+    if(ks.length)h+=bar('Domande giuste al primo tentativo',giuste/ks.length,giuste+' su '+ks.length);
+    h+=bar('Stabilità finale del paziente',Math.max(0,S.stab)/100,Math.max(0,S.stab)+'%');
+    h+=bar('Tempo usato sui 30 minuti',used/TOTAL_TIME,Math.round(used/TOTAL_TIME*100)+'%');
+    var tg=[[escaped,'Bruno è uscito dall\'ospedale'],[first>=Math.ceil(SCORED/2),'Metà dei turni risolti al primo tentativo'],[ks.length&&giuste/ks.length>=.8,'Almeno l\'80% delle domande giuste al primo tentativo'],[crit===0,'Nessun errore critico'],[hints===0,'Nessun indizio usato'],[S.stab>=60,'Paziente stabile sopra il 60%']];
+    h+='<ul class="plain traguardi">'+tg.map(function(x){return '<li class="'+(x[0]?'si':'no')+'"><span aria-hidden="true">'+(x[0]?'✓':'○')+'</span> '+x[1]+(x[0]?'':' <span class="muted">'+'(non ancora)'+'</span>')+'</li>'}).join('')+'</ul>';
+    var sb=ks.filter(function(k){return S.q[k]===0}).sort(function(a,b){return parseInt(a.slice(1),10)-parseInt(b.slice(1),10)});
+    h+='<h4>'+'Da ripassare'+'</h4>';
+    if(!sb.length&&!shown.length)h+='<p>'+'Nessuna domanda sbagliata al primo tentativo.'+'</p>';
+    else{h+='<ul class="plain">';sb.forEach(function(k){h+='<li>'+'Turno '+parseInt(k.slice(1),10)+': '+esc(QL[k]||k.replace(/^q\d+_/,''))+'</li>'});shown.forEach(function(n){h+='<li>'+'Soluzione mostrata: turno '+esc(n)+'</li>'});h+='</ul>'}
+    var box=el('div','riepilogo',h);box.id='riepilogo';c.appendChild(box)})();
   c.appendChild(el('div','note ok','<b>Dieci cose da portare in reparto</b><ul><li>Infezione più disfunzione d\'organo nuova: pensa alla sepsi, anche senza febbre.</li><li>NEWS2 fra 5 e 6: valutazione medica urgente anche se «è sempre stato così».</li><li>NEWS2 di 7 o più: si chiama adesso.</li><li>SBAR: situazione, contesto, valutazione, richiesta.</li><li>Emocolture: almeno 2 set, 8–10 mL per flacone, clorexidina 2% per 30 secondi, prima dell\'antibiotico.</li><li>Prima ora: ora di riconoscimento scritta, glicemia, due accessi, colture, antibiotico entro 1 ora, lattato ripetuto, almeno 30 mL/kg di cristalloidi se c\'è ipoperfusione, diuresi oraria.</li><li>Se la pressione non risale: noradrenalina, anche da accesso periferico, obiettivo di PAM 65 mmHg.</li><li>Bambino: niente NEWS2, la pressione normale non rassicura, boli da 10–20 mL/kg.</li><li>L\'emocoltura positiva va comunicata subito; con l\'antibiogramma la terapia si restringe.</li><li>Germi da sorvegliare: precauzioni standard per tutti, da contatto per C. difficile e CRE; acqua e sapone con le spore; tampone rettale a chi arriva da altre strutture. C. difficile si cerca solo nelle feci non formate e non si ricontrolla a fine terapia.</li></ul>'));
-  var rec=buildRecord(escaped,max,medal,used),loc=localGet();loc.push(rec);localPut(loc);
+  var rec=buildRecord(escaped,max,medal,used),loc=localGet();if(!isFree(rec)){loc.push(rec);localPut(loc)}
   var sv=el('div','note hint','Salvo il risultato del gruppo…');sv.setAttribute('aria-live','polite');c.appendChild(sv);
-  var csvBox=el('div','stack'),crow=el('div','row'),cdl=el('button',null,'Scarica il CSV del gruppo'),ccp=el('button',null,'Copia la riga per il docente');
+  var csvBox=el('div','stack'),crow=el('div','row'),cdl=el('button',null,'Scarica il CSV del gruppo'),ccp=el('button',null,'Copia la riga dei risultati');
   cdl.type=ccp.type='button';cdl.onclick=function(){saveFile('escape-room-sepsi-'+rec.id+'.csv',toCSV([rec]),csvBox)};ccp.onclick=function(){copyText(rowLine(rec),ccp,csvBox)};
-  crow.appendChild(ccp);crow.appendChild(cdl);c.appendChild(crow);c.appendChild(csvBox);
-  if(isFree(rec)){sv.className='note hint';sv.textContent='Prova libera: il risultato resta su questo dispositivo e non viene inviato al docente.'}else remoteSave(rec).then(function(ok){sv.className='note '+(ok?'ok':'hint');sv.textContent=ok?'Risultato salvato nell\'archivio del corso.':'Risultato salvato su questo dispositivo. Per l\'archivio del corso copiate la riga qui sotto e inviatela al docente.'});
+  ccp.onclick=function(){var H=colsFor([rec]);copyText(H.join(';')+'\n'+rowLine(rec,H),ccp,csvBox)};
+  if(isFree(rec)||!CFG.endpoint){crow.appendChild(ccp);crow.appendChild(cdl);c.appendChild(crow)}c.appendChild(csvBox);
+  if(isFree(rec)){sv.className='note hint';sv.textContent='Partita senza invio: i risultati non vengono inviati e non restano salvati.'}else if(!CFG.endpoint){sv.className='note hint';sv.textContent='Risultato salvato su questo dispositivo. Se vi serve, copiate la riga qui sotto.'}else remoteSave(rec).then(function(ok){if(ok)doneAdd(rec.corso||'-');sv.className='note '+(ok?'ok':'hint');sv.textContent=ok?'Risultati anonimi inviati. Su questo dispositivo non ne resta copia.':'Invio non riuscito: i risultati restano su questo dispositivo e partono da soli quando torna la rete, poi vengono cancellati.'});
   var row=el('div','row');
   var cp=el('button',null,'Copia i risultati');cp.type='button';
   cp.onclick=function(){
-    var txt='Escape Room Sepsi'+(S.team?' - squadra '+S.team:'')+'\nEsito: '+(escaped?'usciti':'non usciti')+' | Punti '+S.score+'/'+max+' | '+medal+' | Tempo '+fmt(used)+'\n'
+    var txt='Escape Room Sepsi'+(S.alias?' - '+S.alias:'')+'\nEsito: '+(escaped?'usciti':'non usciti')+' | Punti '+S.score+'/'+max+' | '+medal+' | Tempo '+fmt(used)+'\n'
       +ROOMS.map(function(R,i){var r=S.results[i];return (i+1)+'. '+R.name+': '+(r?r.pts+' punti, errori '+r.fails+(r.hint?', indizio':''):'non raggiunta')}).join('\n');
     var done=function(){cp.textContent='Risultati copiati'};
     var fail=function(){var ta=el('textarea');ta.value=txt;ta.rows=9;ta.style.width='100%';ta.id='resTxt';if(!$('resTxt'))c.appendChild(ta);ta.select()};
@@ -1719,7 +1727,7 @@ function finish(escaped){
   };
   var again=el('button','primary','Ricomincia');again.type='button';again.onclick=start;
   row.appendChild(again);row.appendChild(cp);c.appendChild(row);
-  c.appendChild(el('div','credits','Lezione ideata e realizzata dalla <b>Dott.ssa Lilia Andriani</b> · Collaboratrice: <b>Giulia Nogara</b> · Consulente medico per la docenza: <b>Dr. Riccardo Lucis</b><br><span class="muted">© 2026 Lilia Andriani · Licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" rel="license">Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)</a></span>'));
+  c.appendChild(el('div','credits','Gioco ideato e realizzato dalla <b>Dott.ssa Lilia Andriani</b> · Collaboratrice: <b>Giulia Nogara</b> · Consulente medico per la docenza: <b>Dr. Riccardo Lucis</b><br><span class="muted">© 2026 Lilia Andriani · Licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" rel="license">Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)</a></span>'));
   app.appendChild(c);window.scrollTo(0,0);
 }
 
@@ -1728,6 +1736,7 @@ function helpPanel(){
  d.innerHTML='';var h=el('div','in');
  var t=el('h2',null,'NEWS2 e sepsi in breve');t.id='helpTtl';h.appendChild(t);
  h.appendChild(el('h3',null,'Che cos\'è il NEWS2'));h.appendChild(el('div',null,'<ul><li>È un punteggio di allerta precoce: dice quanto un paziente adulto si sta aggravando.</li><li>Si calcola su sei parametri: frequenza respiratoria, saturazione, pressione sistolica, frequenza cardiaca, stato di coscienza, temperatura. Ogni parametro vale da 0 a 3 punti; l\'ossigeno supplementare aggiunge 2 punti.</li><li>Totale da 0 a 4: rischio basso. Un solo parametro a 3 punti: valutazione urgente in reparto. Totale 5 o 6: soglia per la risposta urgente. Totale 7 o più: risposta di emergenza.</li><li>Con un\'infezione sospetta e un totale di 5 o più: pensa alla sepsi.</li><li>La scala 2 della saturazione vale per i pazienti con insufficienza respiratoria ipercapnica, con obiettivo 88–92%.</li></ul>'));
+ var nv=el('div','novita');nv.appendChild(el('h3',null,'Novità delle linee guida 2026'));nv.appendChild(el('div',null,'<ul><li><b>Screening:</b> nei pazienti ricoverati si usano NEWS, NEWS2, MEWS o SIRS, non il qSOFA come unico strumento (raccomandazione forte, certezza moderata). Il qSOFA da solo non basta a escludere una sepsi.</li><li><b>Antibiotico:</b> il prima possibile, idealmente entro 1 ora, nello shock settico e nella sepsi probabile o certa. Se la sepsi è solo possibile: valutazione rapida e, se l\'infezione resta probabile, antibiotico entro 3 ore.</li><li><b>Liquidi:</b> almeno 30 mL/kg di cristalloidi nelle prime 3 ore (suggerimento, certezza bassa), sul peso aggiustato o ideale se il BMI supera 30.</li><li><b>Emocolture:</b> il prima possibile e, se non ritarda la terapia, prima dell\'antibiotico.</li></ul>'));h.appendChild(nv);
  var nt=newsTable();nt.open=true;h.appendChild(nt);
  h.appendChild(el('h3',null,'Che cosa fa pensare a una sepsi'));h.appendChild(el('p',null,'La sepsi è una disfunzione d\'organo pericolosa per la vita, causata da una risposta alterata dell\'organismo a un\'infezione. Cercala quando c\'è un\'infezione sospetta o certa e compare almeno uno di questi segni.'));h.appendChild(el('div',null,'<ul><li>Confusione nuova, sonnolenza, paziente «diverso dal solito»</li><li>Respiro rapido o saturazione in calo</li><li>Pressione bassa, polso rapido</li><li>Febbre, ma anche temperatura bassa: l\'ipotermia non esclude la sepsi</li><li>Urine scarse</li><li>Cute fredda o marezzata, tempo di riempimento capillare allungato</li><li>Lattato aumentato, se disponibile</li></ul>'));
  h.appendChild(el('p',null,'Dove cercare il focolaio: polmoni, vie urinarie, addome, cute e ferite, cateteri e altri dispositivi.'));h.appendChild(el('p',null,'Anziani, bambini, immunodepressi e chi non può riferire sintomi possono avere segni sfumati.'));h.appendChild(el('p','muted','Fonti: Royal College of Physicians, NEWS2 (2017); Surviving Sepsis Campaign 2026. Promemoria didattico: non sostituisce i protocolli aziendali.'));
@@ -1736,6 +1745,7 @@ function helpPanel(){
 }
 (function(){var hb=el('button','helpfab','<span aria-hidden="true">?</span>'+'NEWS2 e sepsi');hb.type='button';hb.id='helpBtn';hb.setAttribute('aria-haspopup','dialog');hb.onclick=helpPanel;document.body.appendChild(hb)})();
 epFlush();window.addEventListener('online',epFlush);
+if(/[?&]prova=1(&|$)/.test(location.search))window.ERS_TEST={S:function(){return S},finish:function(e){finish(!!e)}};
 reset();start();
 })();
 </script>

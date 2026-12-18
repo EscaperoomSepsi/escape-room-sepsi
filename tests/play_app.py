@@ -56,7 +56,7 @@ async def full(b):
     errs=[];ctx=await b.new_context(viewport={"width":400,"height":900});pg=await ctx.new_page()
     pg.on("pageerror",lambda e:errs.append(str(e)))
     await pg.goto(BASE)
-    await pg.fill("#team",CODICE);await pg.select_option("#prof","medici");await pg.click("text=Iniziamo a giocare")
+    await pg.select_option("#prof","medici");await pg.click("text=Iniziamo a giocare")
     await exam_all(pg)
     # errore critico voluto: Franca in routine
     for k,j in [("ada",1),("bruno1",0),("carla",2),("elio",1),("franca",2)]: await pg.click(f"#pr_{k} button[data-k='{j}']")
@@ -122,8 +122,9 @@ async def full(b):
     await pg.click(V);print("R10:",await pg.inner_text(".note.ok b >> nth=0"));await nxt(pg);await pg.wait_for_timeout(500)
     print("FINE:",(await pg.inner_text(".score")).replace("\n"," "),"|",await pg.inner_text(".medal"))
     print((await pg.inner_text("table.res")).replace("\n"," | ")[:520])
-    rec=await pg.evaluate("JSON.parse(localStorage.getItem('ers_results'))[0]");print("CSV:",{k:rec[k] for k in ["variante","punti","punti_max","errori_totali","errori_critici","stanze_al_primo_tentativo","s1_critici","s7_punti","s7_esito"]})
+    rec=await pg.evaluate("JSON.parse(localStorage.getItem('ers_results'))[0]");print("CSV:",{k:rec[k] for k in ["variante","punti","punti_max","errori_totali","errori_critici","stanze_al_primo_tentativo","s1_critici","s7_punti","s7_esito","modalita","professione","ripetuta","pause_n","pause_s"]},"| domande:",sorted(k for k in rec if k.startswith("q")),"| vietati:",[k for k in ("nome","squadra","informativa") if k in rec])
     await pg.screenshot(path=OUT+"fine.png",full_page=True)
+    print("RIEPILOGO:",(await pg.inner_text("#riepilogo")).replace("\n"," / ")[:700]);await pg.locator("#riepilogo").screenshot(path="/home/claude/app/anteprima-riepilogo.png")
     btns=[await x.inner_text() for x in await pg.locator("button").all()];print("PULSANTI FINALI:",btns)
     async with pg.expect_download(timeout=8000) as di:
         await pg.locator("button",has_text="CSV").first.click()

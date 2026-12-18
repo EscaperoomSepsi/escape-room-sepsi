@@ -60,34 +60,32 @@ Con l'app aperta su `http://127.0.0.1:8765/`:
 
 ```sh
 python3 tests/test_app.py     # installabilità, caratteri, nessuna richiesta esterna, uso senza rete
-python3 tests/play_app.py     # una partita completa con codice, errori voluti e download del CSV
-python3 tests/test_codici.py  # codici, prova libera, generatore, invio al server di prova, controlli
+python3 tests/play_app.py     # una partita completa, errori voluti, riepilogo e download del CSV
+python3 tests/test_anonimo.py # partecipazione anonima, invio al server di prova, cancellazione dal dispositivo
 ```
 
-`test_codici.py` vuole anche il server di prova:
+`test_anonimo.py` vuole anche il server di prova, con un file dati vuoto:
 `ERS_KEY=prova-123 python3 server-esempio/server.py 8770`.
 
-## Codici delle squadre
+## Partecipazione anonima
 
-Ogni squadra gioca con un codice diverso, generato dal supervisore nel cruscotto
-(«Genera i codici delle squadre»), per esempio `SEPSI1226-K7Q4M`: sigla del corso, quattro caratteri
-casuali e un carattere di controllo che riconosce gli errori di battitura.
-Il collegamento tra codice e squadra resta solo nell'elenco del docente.
-Senza codice si può giocare in **prova libera**: il risultato resta sul dispositivo e non viene inviato.
+Si entra solo inquadrando il QR code, senza corso e senza registrazione. L'app non chiede nomi né codici:
+a ogni partita estrae un nome di squadra a caso (per esempio «Airone 47»), che resta solo sullo schermo.
 
-## A chi arrivano i risultati
+A fine partita la squadra vede un riepilogo con percentuali, traguardi e domande da ripassare:
+non viene inviato e sparisce quando si chiude la pagina.
 
-In `sito/config.js` va scritto l'indirizzo dello script del Foglio Google (`docs/GOOGLE.md`).
-A fine partita la riga parte da sola; se manca la rete viene rispedita alla successiva apertura.
-Il supervisore apre «Archivio e cruscotto (supervisore)», scrive la chiave e vede tutte le partite:
-chi arriva alla fine, punteggi, tempi, errori per turno, controlli sui codici, filtro per corso.
+## Dove vanno i risultati
+
+In `sito/config.js` c'è l'indirizzo dello script del Foglio Google (`docs/GOOGLE.md`).
+A fine partita parte una riga anonima: data senza orario, professione,
+esito, punti, tempo, pause, errori turno per turno e, per ogni domanda, giusta o sbagliata al primo
+tentativo. Appena il Foglio conferma, il dispositivo cancella la sua copia; se manca la rete la riga
+resta finché non riesce a partire.
+
+Il cruscotto («Archivio e cruscotto (supervisore)», con la chiave) mostra solo dati aggregati.
+Il CSV con una riga per partita si scarica dal cruscotto per le analisi statistiche.
 I dettagli sono in `docs/DATI.md`.
-
-Senza indirizzo i risultati restano sui dispositivi: la squadra scarica il CSV o copia la riga,
-il supervisore la incolla nel proprio cruscotto.
-
-Prima di raccogliere risultati di persone vere vanno preparate l'informativa ai partecipanti
-e la base giuridica del trattamento, anche se i codici non contengono nomi.
 
 ## Stato dei contenuti
 

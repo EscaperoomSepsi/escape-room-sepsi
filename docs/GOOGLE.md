@@ -67,36 +67,46 @@ Su GitHub si può modificare direttamente dal browser (matita in alto a destra s
 
 ## Passo 8 — Prova completa
 
-1. Aprire il gioco, **Archivio e cruscotto (supervisore)**, scrivere la chiave, **Carica dal server**.
-2. **Genera i codici delle squadre**: sigla del corso, numero di squadre, **Genera codici**,
-   poi **Registra i codici sul server**. Nel Foglio compare la scheda «Codici».
-3. Giocare una partita con uno dei codici, fino alla fine.
-4. Nel Foglio, scheda «Risultati», compare la riga. Nel cruscotto, **Carica dal server**: compare la partita.
+1. Aprire il gioco e giocare una partita fino alla fine.
+2. Nel Foglio, scheda «Risultati», compare una riga anonima.
+3. Nel gioco: **Archivio e cruscotto (supervisore)**, scrivere la chiave, **Carica dal server**:
+   la partita entra nei conteggi.
+4. Cancellare dal Foglio la riga di prova.
+
+## Aggiornare alla versione anonima (dicembre 2026)
+
+Chi ha già lo script della versione con i codici delle squadre fa così, una volta sola:
+
+1. Nel Foglio: **Estensioni → Apps Script**.
+2. Selezionare tutto il testo dell'editor (Ctrl+A), cancellarlo e incollare il nuovo `server-google/Code.gs`.
+3. Salvare (icona del dischetto).
+4. **Esegui il deployment → Gestisci deployment → matita (Modifica) → Versione: Nuova versione →
+   Esegui il deployment**. L'indirizzo `/exec` resta lo stesso: `sito/config.js` non cambia.
+5. Nel Foglio eliminare le schede «Risultati» e «Codici» (clic destro sul nome della scheda → Elimina).
+   Lo script ricrea «Risultati» con le colonne nuove al primo risultato.
+6. Prova: nell'editor scegliere `provaScrittura` → **Esegui**; nel Foglio compare una riga; cancellarla.
 
 ## Se si modifica lo script
 
 Dopo ogni modifica di `Code.gs`: **Esegui il deployment → Gestisci deployment → matita →
 Versione: Nuova versione → Esegui il deployment**. Così l'URL resta lo stesso.
 
-## Che cosa controlla lo script
+## Che cosa fa lo script
 
-Nella colonna `controllo` del Foglio:
-
-| Valore | Significato |
-| --- | --- |
-| vuoto | codice registrato, usato una volta sola |
-| `codice già usato` | la stessa squadra ha inviato un'altra partita |
-| `codice non registrato` | il codice è valido ma non è tra quelli generati per il corso |
-| `codice non valido` | il codice non rispetta il formato |
-| `senza codice` | riga arrivata senza codice |
-
-Le righe con un controllo non vengono scartate: decide il docente se considerarle.
+- Accetta una riga per partita, con un codice casuale interno che serve solo a non contare due volte
+  la stessa partita.
+- Scarta i campi che potrebbero identificare qualcuno (`nome`, `cognome`, `squadra`, `email`,
+  `telefono`) e tiene della data solo il giorno, senza orario.
+- Inserisce la riga in una posizione a caso del Foglio, così l'ordine delle righe non dice chi ha
+  finito quando.
+- Rifiuta le partite giocate senza invio.
+- Restituisce le righe solo a chi conosce la chiave del supervisore.
 
 ## Limiti
 
 - L'URL dello script è nel gioco, quindi è pubblico: chiunque potrebbe inviare righe false.
-  I codici registrati e la colonna `controllo` servono a riconoscerle.
+  Il campo `ripetuta` segnala le partite rigiocate sullo stesso dispositivo.
 - Google mette dei limiti all'uso gratuito degli script. Per un corso con alcune decine di squadre
   non dovrebbero essere un problema, ma non sono stati verificati.
-- Lo script non è stato provato su Google da chi lo ha scritto: è stato provato un server locale
-  che si comporta allo stesso modo. La prova del passo 8 è quella che conta.
+- La versione anonima è stata provata con il server locale che si comporta come lo script;
+  la prova su Google è quella del passo 6 qui sopra.

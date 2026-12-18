@@ -1,5 +1,5 @@
 /* Escape Room Sepsi - funzionamento senza rete. La versione cambia a ogni costruzione. */
-const VERSIONE = 'ers-0d8c6a6695b4';
+const VERSIONE = 'ers-18fccf679c2c';
 const FILE = ["./", "index.html", "config.js", "manifest.webmanifest", "en/", "en/index.html", "en/manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSIONE).then(c => c.addAll(FILE)).then(() => self.skipWaiting()));

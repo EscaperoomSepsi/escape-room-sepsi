@@ -1,65 +1,55 @@
-# Dati registrati e percorso verso il supervisore
+# Dati registrati
 
-## Che cosa viene registrato
+La partecipazione è anonima. L'app non chiede nomi né codici; il nome della squadra
+è estratto a caso, resta sullo schermo e non viene mai inviato.
 
-Una riga per partita, cioè per squadra. Nessun nome e cognome viene chiesto.
+## La riga di una partita
 
-| Campo | Significato |
+Una riga per partita, inviata al Foglio Google a fine partita.
+
+| Campo | Contenuto |
 | --- | --- |
-| `id` | Identificativo casuale della partita |
-| `data_ora` | Data e ora di fine partita |
-| `corso` | Sigla del corso, presa dal codice della squadra; `prova libera` senza codice |
-| `variante` | Variante del caso giocata |
-| `squadra` | Codice della squadra, per esempio `SEPSI1226-K7Q4M`; vuoto nella prova libera |
-| `professione` | Infermieri, medici o gruppo misto |
-| `componenti` | Numero di persone |
-| `esito` | `uscito`, `tempo scaduto` oppure `paziente instabile` |
-| `punti`, `punti_max`, `medaglia` | Punteggio |
-| `tempo_s` | Durata in secondi |
-| `stabilita_finale` | Stabilità del paziente a fine partita |
-| `errori_totali`, `errori_critici`, `indizi_totali` | Totali della partita |
-| `stanze_al_primo_tentativo` | Turni a punteggio risolti senza errori |
-| `s1_…` fino a `s10_…` | Per ogni turno: `esito`, `errori`, `critici`, `indizio`, `punti`, `tempo_s` |
-| `demo_vista` | Se la squadra ha completato la demo prima di giocare |
-| `ricevuto`, `controllo` | Aggiunti dal Foglio Google: ora di arrivo ed esito del controllo sul codice |
+| `id` | Codice casuale creato dal dispositivo, solo per non contare due volte la stessa partita. Il dispositivo lo cancella dopo l'invio |
+| `data_ora` | Solo la data (AAAA-MM-GG), senza orario |
+| `corso` | Sempre vuoto: la sigla del corso non c'è più (colonna tenuta per compatibilità) |
+| `variante` | Variante del caso clinico (parametri e pesi cambiano a ogni partita) |
+| `modalita` | `squadra` oppure `singolo` |
+| `professione` | `infermieri`, `medici`, `gruppo misto`, `altro` o `non indicata` |
+| `componenti` | Numero di componenti (1 per chi gioca da solo) |
+| `ripetuta` | `si` se lo stesso dispositivo aveva già inviato una partita |
+| `esito`, `punti`, `punti_max`, `medaglia` | Come è finita la partita |
+| `tempo_s` | Secondi di gioco attivo: l'orologio è fermo durante le spiegazioni, nella demo, nei turni bonus e in pausa |
+| `pause_n`, `pause_s` | Quante volte è stata premuta la pausa e quanti secondi è durata in tutto |
+| `stabilita_finale` | Stabilità del paziente a fine partita (0–100) |
+| `errori_totali`, `errori_critici`, `indizi_totali`, `stanze_al_primo_tentativo` | Totali della partita |
+| `sN_esito`, `sN_errori`, `sN_critici`, `sN_indizio`, `sN_punti`, `sN_tempo_s` | Per ogni turno N da 1 a 10 |
+| `qN_xxx` | Per ogni domanda scritta del turno N: 1 = giusta al primo tentativo, 0 = sbagliata |
+| `demo_vista` | Se la squadra ha completato la demo |
 
-I nomi delle colonne che iniziano con `s` e il campo `stanze_al_primo_tentativo` conservano
-la parola «stanza» delle prime versioni: non vanno cambiati, altrimenti i file già raccolti
-non si leggono più.
+Le prove a scelta libera (ordine SBAR, priorità dei letti, codice della porta) non hanno `qN_xxx`:
+per quelle valgono gli errori del turno.
 
-## Che cosa vede il supervisore
+## Come si calcola il tempo
 
-In «Archivio e cruscotto (supervisore)»:
+La partita dura al massimo 30 minuti. Il tempo di ogni turno va dall'ingresso nel turno
+alla porta aperta o alla soluzione mostrata. L'orologio si ferma durante la spiegazione di fine turno,
+nella demo, nei turni bonus e quando la squadra preme «Pausa». Ogni 20 secondi di gioco
+la stabilità del paziente perde un punto.
 
-- quante partite, quante arrivate alla fine, quante fermate dal tempo o dal paziente instabile;
-- punteggio e tempo mediani;
-- «Dove si sbaglia di più»: per ogni turno errori medi, risolti al primo tentativo,
-  errori critici, soluzioni mostrate e tempo medio, in ordine dal turno con più errori;
-- riepilogo per professione;
-- elenco delle partite con squadra o utente, esito, punti, tempo, errori e ultimo turno raggiunto;
-- download di un unico file CSV.
+## Che cosa resta e dove
 
-## Come arrivano i risultati
-
-1. A fine partita la riga viene salvata sul dispositivo (le ultime 300).
-2. Se in `sito/config.js` c'è l'indirizzo dello script Google, la riga viene inviata.
-   Se l'invio non riesce, viene ritentato alla successiva apertura dell'app e quando torna la rete.
-   Le partite in prova libera non vengono mai inviate.
-3. Lo script la scrive nel Foglio, scheda «Risultati», e compila la colonna `controllo`
-   (codice già usato, non registrato, non valido).
-4. Il cruscotto legge le righe con la chiave del supervisore, che resta solo sul suo dispositivo.
-5. Senza indirizzo, la squadra passa la riga al supervisore («Copia la riga per il docente»
-   o CSV) e lui la incolla in «Aggiungi le righe ricevute dai gruppi».
+- **Nel Foglio Google**: le righe anonime, in posizione casuale. Il docente può scaricarle
+  e svuotare il Foglio quando vuole.
+- **Sul dispositivo**: nulla, dopo l'invio riuscito. Resta solo il numero di partite inviate,
+  senza risultati, che serve a segnare le partite ripetute.
+- **Nel cruscotto**: solo dati aggregati (partite, esiti, dove si sbaglia di più, domanda per domanda,
+  professione solo da 3 partite in su).
+- **Riepilogo a fine partita**: solo sullo schermo della squadra, mai inviato.
 
 ## Limiti da conoscere
 
-- I codici non contengono nomi, ma l'elenco del docente li collega alle squadre: i risultati
-  restano dati riferibili a persone. Servono informativa e base giuridica.
-- L'indirizzo dello script è pubblico: chiunque può inviare righe. I codici registrati e la colonna
-  `controllo` servono a riconoscere quelle estranee.
-- Dal cruscotto «Elimina» cancella solo le righe salvate sul dispositivo; quelle del Foglio
-  si cancellano dal Foglio.
-- I valori di `esito` cambiano lingua con la versione del gioco: nello stesso corso conviene usare
-  una sola lingua.
-- Le soluzioni sono leggibili nel codice della pagina: il punteggio vale per la didattica,
-  non come prova d'esame.
+- In un corso piccolo una combinazione rara (per esempio l'unica squadra di medici in un giorno) può restare
+  riconoscibile anche senza nome: nelle analisi riportare i gruppi solo da 3 partite in su.
+- Chiunque abbia l'indirizzo dello script può inviare righe: nelle analisi si possono escludere
+  le partite `ripetuta = si`.
+- Che questi dati siano anonimi lo conferma il DPO.
